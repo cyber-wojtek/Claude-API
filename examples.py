@@ -13,8 +13,18 @@ SESSION_KEY     = "sk-ant-..."
 ORGANIZATION_ID = None
 GOOGLE_AUTH_CODE = "..."
 ARKOSE_SESSION_TOKEN = None
+DBSC_BUNDLE     = "accounts/me/bundle.json"
 
-# ─── 1. Basic single-turn generation ─────────────────────────────────────────
+# ─── 0. DBSC bundle (recommended) ─────────────────────────────────────────────
+
+async def example_dbsc_bundle():
+    client = await ClaudeClient.from_dbsc_bundle(DBSC_BUNDLE)
+    async with client:
+        response = await client.generate_content("What is the capital of France?")
+        print(response.text)
+
+
+# ─── 1. Basic single-turn generation (raw sessionKey) ────────────────────────
 
 async def example_basic():
     async with ClaudeClient(SESSION_KEY, ORGANIZATION_ID) as client:
@@ -28,10 +38,12 @@ async def example_browser_auth():
     client = await ClaudeClient.from_google_code(
         GOOGLE_AUTH_CODE,
         arkose_session_token=ARKOSE_SESSION_TOKEN,
+        dbsc_private_key="accounts/me/private.pem",
     )
     async with client:
         response = await client.generate_content("What is the capital of France?", model=Model.SONNET)
         print(response.text)
+        client.save_dbsc_bundle(DBSC_BUNDLE)  # reuse next time with from_dbsc_bundle
 
 
 # ─── 2. Generation with a file attachment ────────────────────────────────────
@@ -128,12 +140,14 @@ async def example_model_selection():
         print(f"Opus: {r_opus.text[:300]}…")
 
 
-# ─── 8. System prompt ────────────────────────────────────────────────────────
+# ─── 8. Custom style (acts as a system prompt) ───────────────────────────────
 
-async def example_system_prompt():
+async def example_custom_style():
     async with ClaudeClient(SESSION_KEY, ORGANIZATION_ID) as client:
+        # claude.ai has no separate system prompt; a custom style string fills
+        # that role (also accepts the "concise"/"explanatory"/… presets).
         chat = client.start_chat(
-            system_prompt=(
+            style=(
                 "You are a Socratic tutor. Never give direct answers. "
                 "Only ask guiding questions."
             )
@@ -186,6 +200,30 @@ async def example_logging():
     set_log_level("DEBUG")
     async with ClaudeClient(SESSION_KEY, ORGANIZATION_ID) as client:
         r = await client.generate_content("Hello!")
+        print(r.text)
+
+
+# ─── 13. Upload and use an Agent Skill ───────────────────────────────────────
+
+async def example_skill_upload_and_use():
+    async with ClaudeClient(SESSION_KEY, ORGANIZATION_ID) as client:
+        # Upload a skill folder (must contain SKILL.md) — zipped automatically.
+        result = await client.upload_skill("skills/tet-greeting-card", overwrite=True)
+        skill = result["skill"]
+        print(f"Uploaded {skill['name']} ({skill['id']}), enabled={skill['enabled']}")
+
+        # Wait for the content scan to settle (no-op when nothing is scanned).
+        await client.wait_for_skill_scan(skill["id"])
+
+        # List what the account can use now.
+        for s in await client.list_skills():
+            print(" -", s.name, "(on)" if s.enabled else "(off)")
+
+        # The enabled skill is offered to the model automatically.
+        r = await client.generate_content(
+            "Tạo thiệp chúc Tết cho ảnh chân dung này.",
+            files=["portrait.jpg"],
+        )
         print(r.text)
 
 

@@ -4,8 +4,9 @@ ChatSession — multi-turn conversation wrapper for claude_webapi.
 from __future__ import annotations
 
 import uuid
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import TYPE_CHECKING, AsyncIterator
+from typing import TYPE_CHECKING
 
 from .types import ModelOutput
 
@@ -28,11 +29,11 @@ class ChatSession:
 
     def __init__(
         self,
-        client: "ClaudeClient",
+        client: ClaudeClient,
         conversation_id: str | None = None,
         model: str | None = None,
         metadata: dict | None = None,
-        style: "str | dict | None" = None,
+        style: str | dict | None = None,
     ):
         self._client          = client
         self._model           = model
@@ -75,7 +76,7 @@ class ChatSession:
         prompt: str,
         files: list[str | Path] | None = None,
         model: str | None = None,
-        style: "str | dict | None" = None,
+        style: str | dict | None = None,
     ) -> ModelOutput:
         """
         Send *prompt* and wait for the complete response.
@@ -114,7 +115,7 @@ class ChatSession:
         prompt: str,
         files: list[str | Path] | None = None,
         model: str | None = None,
-        style: "str | dict | None" = None,
+        style: str | dict | None = None,
     ) -> AsyncIterator[ModelOutput]:
         """
         Stream *prompt* response, yielding incremental :class:`ModelOutput`

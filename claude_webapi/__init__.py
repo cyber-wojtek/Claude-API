@@ -16,8 +16,11 @@ Quick start::
     asyncio.run(main())
 """
 
+import logging as _logging
+
 from .client import ClaudeClient
-from .constants import Model
+from .constants import DEFAULT_MODEL, DEFAULT_USER_AGENT, Model
+from .dbsc import DBSCSession
 from .exceptions import (
     APIError,
     AuthenticationError,
@@ -28,9 +31,8 @@ from .exceptions import (
     TimeoutError,
 )
 from .session import ChatSession
+from .skills import Skill
 from .types import Candidate, Image, ModelOutput
-
-import logging as _logging
 
 
 def set_log_level(level: str) -> None:
@@ -62,21 +64,25 @@ def set_log_level(level: str) -> None:
 
 
 __all__ = [
-    "ClaudeClient",
-    "ChatSession",
-    "Model",
-    "ModelOutput",
-    "Candidate",
-    "Image",
-    "ClaudeWebAPIError",
+    "DEFAULT_MODEL",
+    "DEFAULT_USER_AGENT",
     "APIError",
     "AuthenticationError",
+    "Candidate",
+    "ChatSession",
+    "ClaudeClient",
+    "ClaudeWebAPIError",
     "ConversationNotFoundError",
+    "DBSCSession",
     "FileUploadError",
+    "Image",
+    "Model",
+    "ModelOutput",
+    "Skill",
     "QuotaExceededError",
     "TimeoutError",
     "set_log_level",
 ]
 
-__version__ = "1.0.36"
+__version__ = "1.2.0"
 

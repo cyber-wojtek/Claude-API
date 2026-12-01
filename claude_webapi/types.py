@@ -6,10 +6,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import AsyncIterator
 
-import aiohttp
-
+import httpx
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Image
@@ -60,10 +58,10 @@ class Image:
 
         dest = dest_dir / filename
 
-        async with aiohttp.ClientSession() as session:
-            async with session.get(self.url) as resp:
-                resp.raise_for_status()
-                dest.write_bytes(await resp.read())
+        async with httpx.AsyncClient(follow_redirects=True) as session:
+            resp = await session.get(self.url)
+            resp.raise_for_status()
+            dest.write_bytes(resp.content)
 
         if verbose:
             print(f"Saved: {dest}")

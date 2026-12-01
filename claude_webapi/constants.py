@@ -12,7 +12,7 @@ class Model(Enum):
 
     Pass any member to ``generate_content`` or ``start_chat`` via the
     ``model`` argument.  You can also pass a raw model-string directly
-    (e.g. ``model="claude-opus-4-6"``).
+    (e.g. ``model="claude-opus-5-5"``).
 
     Example::
 
@@ -20,12 +20,13 @@ class Model(Enum):
         response = await client.generate_content("Hi", model=Model.SONNET)
     """
 
-    # ── Claude 4.x ────────────────────────────────────────────────────────
-    SONNET       = "claude-sonnet-4-6"
-    OPUS         = "claude-opus-4-6"
-    HAIKU        = "claude-haiku-4-5-20251001"
+    # ── Claude 5.x ────────────────────────────────────────────────────────
+    OPUS         = "claude-opus-5-5"
+    SONNET       = "claude-sonnet-5-5"
+    HAIKU        = "claude-haiku-5-5"
+    FABLE        = "claude-fable-5-2"
 
-    DEFAULT      = "claude-sonnet-4-6"
+    DEFAULT      = "claude-opus-5-5"
 
     @property
     def model_name(self) -> str:
@@ -37,3 +38,9 @@ DEFAULT_MODEL: str = Model.DEFAULT.value
 
 CLAUDE_BASE_URL: str = "https://claude.ai"
 
+#: User-Agent string sent with every request.  Match the browser that produced
+#: your ``cf_clearance`` cookie — Cloudflare ties that cookie to the UA.
+DEFAULT_USER_AGENT: str = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+)
